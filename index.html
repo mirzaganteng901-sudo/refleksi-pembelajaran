@@ -54,8 +54,10 @@ button{font:inherit;cursor:pointer}
     <div class="seg" id="roleSeg"><button class="on" data-r="siswa">Siswa</button><button data-r="guru">Guru</button></div>
     <div id="fSiswa"><label>Nama</label><input id="nama" list="daftarSiswa" placeholder="Ketik / pilih nama kamu" autocomplete="off"><datalist id="daftarSiswa"></datalist></div>
     <div id="fGuru" class="hide"><label>Pilih guru</label><select id="guruSel"></select></div>
+    <label>Password</label><input id="pw" type="password" placeholder="Contoh: ahmad123" autocomplete="off">
     <button class="btn" id="masuk">Masuk</button>
   </div>
+  <div class="note">Password: nama depan (huruf kecil) + 123</div>
   <div class="note">🔒 Identitas Anda 100% anonim pada kotak kritik.</div>
 </div>
 
@@ -101,6 +103,8 @@ button{font:inherit;cursor:pointer}
 const SISWA=["Ahmad Hafiz Khairy Rizqiandra","Alif Satria Prayoga","Almairah Zivanna Sadat","Anaya Kalila Az-Zahra Mohune","Anugrah Rilan Pratama Inaku","Azharani Nur Ramadhani","Azzam Wildanum Mukhalladun","Mawaddah Alamri","Mirza Aiman Rahim","Mohamad Syathir Alzaqi Lahati","Muh Fatnun Syamil Musa","Muh Kaysan Ali Rahman","Nadhif Asraf Iqbal","Queenzha Olii","Rif’Ah Karimah Badja","Shofiyyah N.B Mahadjani","Siti Masrurah Usman","Zhofirah Agniyah K. Daud","Zistri Af Idaini","A. Aisyah Humaira Nurmuhammad","Adlina Nur Sabrina Jusuf","Aisyah Khumairoh Suleman","Alif Firmansyah Monoarfa","Arafah Putra Ibrahim","Azdah Adzkia Muhiddin","Dimas Nasir Potale","Faizah Jihaada Puteri","Fathiyyah Naailah Abdullah","Lutfiah Nur Magfirah Pakaya","Muhammad Faiz Dako","Muhammad Jibran Nur Saleh","Nafilah Adzhimah Badja","Najmah Fadhilah Munawar","Nida’ Husniah R. Ma’Ruf","Nurul Istiqomah R. Ali","Rizya Chamasya Usman","Shofiyyah Sholihah Adam","Zuhairah Diniyyah Atifa","Ahyan Keysan Jadulhaq Laliyo","Alifa Afra Achmad","Aljuhar Ahmadinejad R. Daud","Caesar Jusuf Pratama","Dhean Rizky Djata","Faiza Alya Syafira Idrus","Fathil Alsaajid Umar","Khafifah S. Hanasi","Khairunnisa Salsabilah Lihawa","Khalisah Najiyah Yunus","Moh. Alfie Syahri Hunowu","Mohammad Fahri Attiyaah Ismail","Muhammad Tristan Dunggio","Najma Kamilah Hamzah","Rezky Al’Fahrezi Kasim","Silvawati Tomomi","Syahid Ahsan Amal Usman","Syauqy Raihan Hasan","Tiska Adam","Wahid Adrian Katili","Wanli Rezlani Lawotjo","Zahratul Maimuna Pautina","Zatyamardika Zahbany Nur"];
 const GURU=["Herlis Setiawan Karim, M.Pd","Rahmat Djafar, S.Pd","Wahyuningsih Piu, S.Pd","Nur’ain Hanapi, S.Pd","Mardia Kai, Lc","Cicindrawaty Mahmud, SE.I","Ihdi Ulhaq Salim, S.Pd","Moh. Azly Maumbu, S.Pd","Yulin Kamumu, S.Pd","Iswan Rahman, M.Pd","Silvani Rahman, M.Pd","Sri Indrawati Dukalang, S.Pd","Elisa Jeebi El-Vinur","Wiwin Ismayanti, S.S","Libin Saputra, S.Pd","Sumantri S. Abdullah, S.Sos.I","Rahmat Taufik Usman, S.Pd","Abdul K. Ismail, M.Hum","Apin Nurdin","Indra Agu"];
 const MAPEL=["Matematika","Fisika","Kimia","Biologi","Bahasa Indonesia","Bahasa Inggris","Bahasa Arab","Sejarah","Ekonomi","Sosiologi","Geografi","Pendidikan Agama","Tahfidz","Lainnya"];
+function base(n){return n.split(/\s+/).filter(x=>!/\.$/.test(x)&&x.replace(/[^A-Za-z]/g,"").length>1).map(x=>x.toLowerCase().replace(/[^a-z]/g,""))}
+function pwOf(n,list){const dup=list.filter(y=>base(y)[0]===base(n)[0]).length>1;return (dup?base(n).slice(0,2).join(""):base(n)[0])+"123"}
 const $=id=>document.getElementById(id);
 let role="siswa",user=null,paham=0,suasana=0;
 const mem={ref:[],krt:[]};
@@ -125,9 +129,13 @@ $("roleSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;role=b.
   $("fSiswa").classList.toggle("hide",role!=="siswa");$("fGuru").classList.toggle("hide",role!=="guru")};
 
 $("masuk").onclick=()=>{
-  if(role==="siswa"){const n=SISWA.find(s=>s.toLowerCase()===$("nama").value.trim().toLowerCase());if(!n){toast("Pilih nama dari daftar");return}
-    user={role,nama:n};$("halo").textContent="Halo, "+n;show("siswa");renderSiswa()}
-  else{const gi=+$("guruSel").value;user={role,nama:GURU[gi],gi};$("gJudul").textContent="Dashboard: "+GURU[gi];show("guru");renderGuru()}
+  let n;
+  if(role==="siswa"){n=SISWA.find(x=>x.toLowerCase()===$("nama").value.trim().toLowerCase());if(!n){toast("Pilih nama dari daftar");return}}
+  else{n=GURU[+$("guruSel").value]}
+  if($("pw").value.trim().toLowerCase()!==pwOf(n,role==="siswa"?SISWA:GURU)){toast("Password salah");return}
+  $("pw").value="";
+  if(role==="siswa"){user={role,nama:n};$("halo").textContent="Halo, "+n;show("siswa");renderSiswa()}
+  else{user={role,nama:n,gi:GURU.indexOf(n)};$("gJudul").textContent="Dashboard: "+n;show("guru");renderGuru()}
 };
 document.querySelectorAll("[data-out]").forEach(b=>b.onclick=()=>{user=null;show("login")});
 
